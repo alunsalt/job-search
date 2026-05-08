@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jobs Morning Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --jobs-green: #3a6b35;
+  --jobs-green-dark: #2a4f26;
+  --jobs-green-light: #e8f0e6;
+  --jobs-text: #222;
+  --jobs-muted: #666;
+  --jobs-border: #ddd;
+  --jobs-bg: #fafaf8;
+  --jobs-checked: #8aa887;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: var(--jobs-bg);
+  color: var(--jobs-text);
+  margin: 0;
+  padding: 2rem 1rem;
+  line-height: 1.5;
+}
+.jobs-container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.jobs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.jobs-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 2rem;
+  color: var(--jobs-green);
+  margin: 0;
+}
+.jobs-date {
+  color: var(--jobs-muted);
+  font-size: 0.95rem;
+}
+.jobs-status {
+  background: var(--jobs-green-light);
+  border-left: 4px solid var(--jobs-green);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+}
+.jobs-status strong { color: var(--jobs-green-dark); }
+.jobs-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.jobs-btn {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--jobs-green);
+  background: white;
+  color: var(--jobs-green);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.jobs-btn:hover {
+  background: var(--jobs-green);
+  color: white;
+}
+.jobs-btn-primary {
+  background: var(--jobs-green);
+  color: white;
+}
+.jobs-btn-primary:hover {
+  background: var(--jobs-green-dark);
+  border-color: var(--jobs-green-dark);
+}
+.jobs-btn-ghost {
+  border-color: var(--jobs-border);
+  color: var(--jobs-muted);
+}
+.jobs-btn-ghost:hover {
+  background: #eee;
+  color: var(--jobs-text);
+  border-color: var(--jobs-border);
+}
+.jobs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: white;
+  border: 1px solid var(--jobs-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.jobs-item {
+  display: flex;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--jobs-border);
+  gap: 0.8rem;
+  transition: background 0.15s;
+}
+.jobs-item:last-child { border-bottom: none; }
+.jobs-item:hover { background: #f8f8f5; }
+.jobs-item.checked { background: #f3f7f2; }
+.jobs-item.checked .jobs-link {
+  color: var(--jobs-checked);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--jobs-checked);
+}
+.jobs-checkbox {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--jobs-green);
+  cursor: pointer;
+}
+.jobs-link {
+  flex: 1;
+  color: var(--jobs-green-dark);
+  text-decoration: none;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jobs-link:hover { text-decoration: underline; }
+.jobs-label {
+  font-size: 1rem;
+}
+.jobs-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  color: var(--jobs-muted);
+  background: #f0f0ec;
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  margin-left: 0.4rem;
+  font-weight: 400;
+  vertical-align: middle;
+}
+.jobs-footer {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: var(--jobs-muted);
+  text-align: center;
+}
+@media (max-width: 560px) {
+  body { padding: 1rem 0.5rem; }
+  .jobs-title { font-size: 1.5rem; }
+  .jobs-link { white-space: normal; }
+  .jobs-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="jobs-container">
+  <header class="jobs-header">
+    <h1 class="jobs-title">Jobs Morning Check</h1>
+    <div class="jobs-date" id="jobs-date"></div>
+  </header>
+
+  <div class="jobs-status">
+    <strong id="jobs-remaining">Loading…</strong>
+  </div>
+
+  <div class="jobs-actions">
+    <button class="jobs-btn jobs-btn-primary" id="jobs-open-next">Open next unchecked</button>
+    <button class="jobs-btn" id="jobs-open-all">Open all unchecked</button>
+    <button class="jobs-btn jobs-btn-ghost" id="jobs-reset">Reset today</button>
+  </div>
+
+  <ul class="jobs-list" id="jobs-list"></ul>
+
+  <div class="jobs-footer">
+    Checkboxes reset at midnight. Clicking a link marks it checked automatically.
+  </div>
+</div>
+
+<script>
+const JOBS_SITES = [
+  {
+    id: 'jobs-ac-uk',
+    label: 'jobs.ac.uk',
+    tag: 'Botany',
+    url: 'https://www.jobs.ac.uk/search/?activeFacet=subDisciplineFacet&sortOrder=1&pageSize=25&startIndex=1&academicDisciplineFacet%5B0%5D=biological-sciences&subDisciplineFacet%5B0%5D=botany'
+  },
+  {
+    id: 'cnrs',
+    label: 'CNRS emploi',
+    tag: 'All offers, EN',
+    url: 'https://emploi.cnrs.fr/Offres/Recherche.aspx?lang=EN'
+  },
+  {
+    id: 'bgci',
+    label: 'BGCI jobs',
+    tag: 'Botanic gardens',
+    url: 'https://www.bgci.org/about/jobs/'
+  },
+  {
+    id: 'ap-botany',
+    label: 'Academic Positions',
+    tag: 'Botany',
+    url: 'https://academicpositions.com/find-jobs?page=1&search=botany&sort=recent'
+  },
+  {
+    id: 'ap-plant-science',
+    label: 'Academic Positions',
+    tag: 'Plant science',
+    url: 'https://academicpositions.com/find-jobs?page=1&search=plant+science&sort=recent'
+  },
+  {
+    id: 'the-unijobs',
+    label: 'THE unijobs',
+    tag: 'Bio sciences',
+    url: 'https://www.timeshighereducation.com/unijobs/listings/biological-sciences/?keywords=botany+or+plant&sort=Date'
+  },
+  {
+    id: 'uniroles-asia',
+    label: 'UniRoles Asia',
+    tag: 'Plant science',
+    url: 'https://uniroles.asia/search-results-jobs/?action=search&listing_type%5Bequal%5D=Job&keywords%5Ball_words%5D=plant+science'
+  },
+  {
+    id: 'uniroles-au',
+    label: 'UniRoles Australia',
+    tag: 'Plant science',
+    url: 'https://uniroles.com.au/search-results-jobs/?action=search&listing_type%5Bequal%5D=Job&keywords%5Ball_words%5D=plant+science&Location%5Blocation%5D%5Bvalue%5D=&Location%5Blocation%5D%5Bradius%5D=10'
+  },
+  {
+    id: 'uniroles-nz',
+    label: 'UniRoles NZ',
+    tag: 'Plant science',
+    url: 'https://uniroles.co.nz/search-results-jobs/?action=search&listing_type%5Bequal%5D=Job&keywords%5Ball_words%5D=plant+science&Location%5Blocation%5D%5Bvalue%5D=&Location%5Blocation%5D%5Bradius%5D=10'
+  },
+  {
+    id: 'chronicle',
+    label: 'Chronicle jobs',
+    tag: 'Plant / botany',
+    url: 'https://jobs.chronicle.com/jobs/?Keywords=plant+science+OR+botany#browsing'
+  },
+  {
+    id: 'university-affairs',
+    label: 'University Affairs',
+    tag: 'Canada',
+    url: 'https://universityaffairs.ca/search-jobs/'
+  },
+  {
+    id: 'findaphd',
+    label: 'FindAPhD',
+    tag: 'Plant biology',
+    url: 'https://www.findaphd.com/phds/plant-biology/?30M78y71&Show=M'
+  },
+  {
+    id: 'WUR',
+    label: 'Wageningen',
+    tag: 'Plant biology',
+    url: 'https://www.wur.nl/en/jobs/jobs-wageningen-university-research?professional_field=Research+%26+Science+%28incl.+postdoc%29%7CPhD'
+  },
+  {
+    id: 'SLU',
+    label: 'SLU Sweden',
+    tag: 'Plant biology',
+    url: 'https://www.slu.se/en/about-slu/work-at-slu/jobs-and-vacancies/'
+  },
+  {
+    id: 'kew',
+    label: 'Kew',
+    tag: 'Botany',
+    url: 'https://careers.kew.org/vacancies.html#filter=p_web_site_id%3D4671%26p_published_to%3DWWW%26p_language%3DDEFAULT%26p_direct%3DY%26p_format%3DMOBILE%26p_include_exclude_from_list%3DN%26p_search%3D'
+  },
+  {
+    id: 'hej',
+    label: 'HigherEdJobs',
+    tag: 'Plant biology',
+    url: 'https://www.higheredjobs.com/faculty/search.cfm?JobCat=49&suggest=2&SortBy=1'
+  },
+  {
+    id: 'sanbi',
+    label: 'SANBI',
+    tag: 'Plant biology',
+    url: 'https://www.sanbi.org/jobs/'
+  },
+  {
+    id: 'ejb',
+    label: 'EnvironmentJob Botany',
+    tag: 'Botany',
+    url: 'https://environmentjob.co.uk/?order=relevance&keyword=botany'
+  },
+  {
+    id: 'ejp',
+    label: 'EnvironmentJob Plant',
+    tag: 'Plant',
+    url: 'https://environmentjob.co.uk/?order=relevance&keyword=Plant'
+  },
+  {
+    id: 'nature',
+    label: 'Nature',
+    tag: 'Plant biology',
+    url: 'https://www.nature.com/naturecareers/jobs/life-science/?keywords=botany+or+%22plant+science%22&sort=Date'
+  },
+  {
+    id: 'science',
+    label: 'Science',
+    tag: 'Plant biology',
+    url: 'https://jobs.sciencecareers.org/searchjobs/?keywords=botany+or+%22plant+science%22&countrycode=US&sort=Date'
+  },
+  {
+    id: 'euraxess',
+    label: 'Euraxess',
+    tag: 'Botany',
+    url: 'https://euraxess.ec.europa.eu/jobs/search?sort%5Bname%5D=created&sort%5Bdirection%5D=DESC&f%5B0%5D=job_research_field%3A42'
+  }, 
+  {
+    id: 'syngenta',
+    label: 'Syngenta',
+    tag: 'Plant Science',
+    url: 'https://jobs.syngenta.com/?department=Research&function=Germplasm_Development%2CProduct_Biology&job=744000125284280'
+  },  
+  {
+    id: 'corteva',
+    label: 'Corteva',
+    tag: 'Plant Science',
+    url: 'https://apply.corteva.com/careers?domain=corteva.com&query=Research+and+Development&start=0&pid=893395026416&sort_by=timestamp'
+  },  
+];
+
+const STORAGE_KEY = 'jobs-morning-check';
+
+function todayISO() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return yyyy + '-' + mm + '-' + dd;
+}
+
+function loadState() {
+  const today = todayISO();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { date: today, checked: {} };
+    const parsed = JSON.parse(raw);
+    if (parsed.date !== today) return { date: today, checked: {} };
+    return parsed;
+  } catch (e) {
+    return { date: today, checked: {} };
+  }
+}
+
+function saveState(s) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+let state = loadState();
+
+function render() {
+  const list = document.getElementById('jobs-list');
+  list.innerHTML = '';
+
+  JOBS_SITES.forEach(site => {
+    const isChecked = !!state.checked[site.id];
+    const li = document.createElement('li');
+    li.className = 'jobs-item' + (isChecked ? ' checked' : '');
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'jobs-checkbox';
+    checkbox.checked = isChecked;
+    checkbox.setAttribute('aria-label', 'Mark ' + site.label + ' checked');
+    checkbox.addEventListener('change', () => {
+      state.checked[site.id] = checkbox.checked;
+      saveState(state);
+      render();
+    });
+
+    const link = document.createElement('a');
+    link.className = 'jobs-link';
+    link.href = site.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.innerHTML = '<span class="jobs-label"></span><span class="jobs-tag"></span>';
+    link.querySelector('.jobs-label').textContent = site.label;
+    link.querySelector('.jobs-tag').textContent = site.tag;
+    link.addEventListener('click', () => {
+      state.checked[site.id] = true;
+      saveState(state);
+      setTimeout(render, 60);
+    });
+
+    li.appendChild(checkbox);
+    li.appendChild(link);
+    list.appendChild(li);
+  });
+
+  const total = JOBS_SITES.length;
+  const checked = Object.values(state.checked).filter(Boolean).length;
+  const remaining = total - checked;
+  const statusEl = document.getElementById('jobs-remaining');
+  if (remaining === 0) {
+    statusEl.textContent = 'All ' + total + ' checked for today. Nice work.';
+  } else {
+    statusEl.textContent = remaining + ' of ' + total + ' still to check';
+  }
+
+  const dateEl = document.getElementById('jobs-date');
+  const d = new Date();
+  dateEl.textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function openAllUnchecked() {
+  const unchecked = JOBS_SITES.filter(s => !state.checked[s.id]);
+  if (unchecked.length === 0) return;
+  unchecked.forEach(site => {
+    window.open(site.url, '_blank', 'noopener');
+    state.checked[site.id] = true;
+  });
+  saveState(state);
+  render();
+}
+
+function openNextUnchecked() {
+  const next = JOBS_SITES.find(s => !state.checked[s.id]);
+  if (!next) return;
+  window.open(next.url, '_blank', 'noopener');
+  state.checked[next.id] = true;
+  saveState(state);
+  render();
+}
+
+function resetToday() {
+  state = { date: todayISO(), checked: {} };
+  saveState(state);
+  render();
+}
+
+document.getElementById('jobs-open-all').addEventListener('click', openAllUnchecked);
+document.getElementById('jobs-open-next').addEventListener('click', openNextUnchecked);
+document.getElementById('jobs-reset').addEventListener('click', resetToday);
+
+// If the page has been sitting open across midnight, refresh state on refocus.
+window.addEventListener('focus', () => {
+  const fresh = loadState();
+  if (fresh.date !== state.date) {
+    state = fresh;
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
